@@ -184,7 +184,7 @@ static void render(void) {
     button(10,858,682,264,56,game.phase==LOBBY?"LET'S PLAY":game.phase==FINISHED?"PLAY AGAIN":game.phase==PAUSED?"KEEP CHOMPING":"PAUSE ROUND",1);
     label(836,777,310,24,"ENTER: PLAY   P: PAUSE   ESC: LOBBY",0,MUTED,DT_CENTER);
     label(48,786,720,20,"28 marbles. Four hungry friends. Most marbles wins.",0,MUTED,DT_LEFT);
-    if(game.phase==COUNTDOWN) { snprintf(buf,sizeof(buf),"%d",(int)ceilf(game.countdown)); overlay(buf,"Fingers ready. Hippos hungry."); }
+    if(game.phase==COUNTDOWN) { snprintf(buf,sizeof(buf),"%d",(int)ceilf(game.countdown)); overlay(buf,"Player 1: Hold SPACE to chomp"); }
     if(game.phase==PAUSED) overlay("SNACK BREAK","Press P or click to keep chomping.");
     if(game.phase==FINISHED) {
         int mask=game_winners(&game); int tied=(mask&(mask-1))!=0;
