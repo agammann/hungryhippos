@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Show “Player 1: Hold SPACE to chomp” during the three-second countdown.
+
 ## 1.0.1
 
 - Make the documented MinGW GCC fallback build cleanly with warnings treated as errors. Gameplay and controls are unchanged.
