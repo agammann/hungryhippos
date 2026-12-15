@@ -34,7 +34,13 @@ Every hippo has the same reach and recovery time. Tap for one chomp or hold to r
 | 1, 2, 3, 4 | Choose humans in the lobby or results screen |
 | D | Change computer pace in the lobby or results screen |
 
-The window pauses when it loses focus. Click it and resume with **Enter** or **P**. Resize it freely; the board keeps its proportions. The minimum window size is 850 × 610. Some keyboards cannot register all four chomp keys together; try your keys before a multiplayer round or use fewer human seats.
+The window pauses when it loses focus. Click it and resume with **Enter** or **P**. Resize it freely; the board keeps its proportions. The minimum window size is 850 × 610.
+
+### Check keyboard rollover before a multiplayer match
+
+1. In the lobby, choose the number of human players. Press **Enter** for a practice round and wait for the countdown to finish.
+2. Try each human key alone, then hold them together for a few seconds (**Space + A** for two players, add **I** for three and **L** for four). Watch for every human player’s mouth to chomp repeatedly.
+3. Release the keys and press **Esc** to return to the lobby. If a key worked alone but stopped in the group, the keyboard may limit simultaneous presses. Try fewer human seats or another keyboard and repeat the check. Press **Enter** for a fresh match.
 
 ## Build and extend
 
