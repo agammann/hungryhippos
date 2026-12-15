@@ -38,6 +38,8 @@ The window pauses when it loses focus. Click it and resume with **Enter** or **P
 
 ### Check keyboard rollover before a multiplayer match
 
+In a build from this source, press **2** in the lobby and hold **Space + A**. Both keys should show **HELD** at the same time. Release them before pressing **Enter**. For the v1.0.2 download, use the practice round below.
+
 1. In the lobby, choose the number of human players. Press **Enter** for a practice round and wait for the countdown to finish.
 2. Try each human key alone, then hold them together for a few seconds (**Space + A** for two players, add **I** for three and **L** for four). Watch for every human player’s mouth to chomp repeatedly.
 3. Release the keys and press **Esc** to return to the lobby. If a key worked alone but stopped in the group, the keyboard may limit simultaneous presses. Try fewer human seats or another keyboard and repeat the check. Press **Enter** for a fresh match.

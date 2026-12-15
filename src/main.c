@@ -163,12 +163,15 @@ static void render(void) {
     line(858,294,1122,294,1,C(64,83,87));
     char buf[80];
     const char *status=game.phase==LOBBY?"READY TO FEAST":game.phase==FINISHED?"FINAL SCORES":game.phase==PAUSED?"TAKE A BREATHER":"THE MARBLE RACE";
+    int test_keys=game.phase==LOBBY && game.players>1;
+    if(test_keys) status="TEST: HOLD KEYS TOGETHER";
     label(858,308,264,24,status,0,MUTED,DT_LEFT);
     for(int i=0;i<4;i++) {
         float y=344+(float)i*48;
         oval(870,y+16,6,6,COLORS[i]);
         label(888,y,140,21,NAMES[i],2,COLORS[i],DT_LEFT);
-        snprintf(buf,sizeof(buf),"%s",i<game.players?KEYS[i]:"COMPUTER");
+        snprintf(buf,sizeof(buf),"%s%s",i<game.players?KEYS[i]:"COMPUTER",
+                 test_keys && i<game.players && down[i]?" HELD":"");
         label(888,y+20,140,17,buf,0,MUTED,DT_LEFT);
         snprintf(buf,sizeof(buf),"%02d",game.hippos[i].score);
         label(1058,y-1,64,39,buf,3,INK,DT_RIGHT);
