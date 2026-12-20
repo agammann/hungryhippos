@@ -1,6 +1,7 @@
 #include "game.h"
 #include <math.h>
 #include <string.h>
+#define MAX_REACH 104.0f
 const float HIPPO_X[4] = {0,-1,0,1};
 const float HIPPO_Y[4] = {1,0,-1,0};
 static float random01(Game *g) {
@@ -21,7 +22,7 @@ void game_init(Game *g, uint32_t seed) {
 }
 void game_start(Game *g) {
     memset(g->hippos,0,sizeof(g->hippos)); seed_balls(g);
-    g->time=ROUND_SECONDS; g->countdown=3.0f; g->phase=COUNTDOWN; g->sound_events=0;
+    g->time=ROUND_SECONDS; g->unreachable_time=0; g->countdown=3.0f; g->phase=COUNTDOWN; g->sound_events=0;
     for(int i=0;i<4;i++) g->hippos[i].think=random01(g)*0.5f;
 }
 void game_pause(Game *g) {
@@ -31,7 +32,7 @@ void game_pause(Game *g) {
 float game_reach(const Hippo *h) {
     if(h->bite<=0) return 0;
     float t=1.0f-h->bite/0.30f;
-    return sinf(t*PI)*104.0f;
+    return sinf(t*PI)*MAX_REACH;
 }
 int game_winners(const Game *g) {
     int best=-1,mask=0;
@@ -83,12 +84,19 @@ void game_step(Game *g, float dt, const int held[4]) {
         if(r>211) {
             float nx=b->x/r,ny=b->y/r,dot=b->vx*nx+b->vy*ny;
             b->x=nx*211; b->y=ny*211;
-            if(dot>0) { b->vx-=2*dot*nx; b->vy-=2*dot*ny; }
+            // Break a long diagonal path with a speed-preserving oblique rebound.
+            if(playing && g->remaining==1 && g->unreachable_time>=8.0f) {
+                float v=hypotf(b->vx,b->vy);
+                b->vx=v*(-0.96f*nx-0.28f*ny); b->vy=v*(-0.96f*ny+0.28f*nx);
+                g->unreachable_time=0;
+            } else if(dot>0) { b->vx-=2*dot*nx; b->vy-=2*dot*ny; }
         }
+        if(playing && g->remaining==1) g->unreachable_time+=dt;
         if(playing) for(int i=0;i<4;i++) {
             Hippo *h=&g->hippos[i]; float reach=game_reach(h);
             float ahead=b->x*HIPPO_X[i]+b->y*HIPPO_Y[i];
             float side=b->x*HIPPO_Y[i]-b->y*HIPPO_X[i];
+            if(g->remaining==1 && ahead>207-MAX_REACH-17 && fabsf(side)<35) g->unreachable_time=0;
             // The mouth sweeps inward, then scoops marbles on its return stroke.
             if(h->bite>0.018f && h->bite<0.235f && ahead>207-reach-17 && ahead<237-reach && fabsf(side)<35) {
                 b->alive=0; b->owner=i; h->score++; h->flash=0.28f; g->remaining--; g->sound_events|=1; break;

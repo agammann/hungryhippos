@@ -28,11 +28,20 @@ int main(void) {
     // A collision at the rim must reflect the marble into the arena.
     game_init(&g,10); g.balls[0]=(Marble){210,0,180,0,1,-1}; int none[4]={0};
     game_step(&g,1.0f/120,none); assert(g.balls[0].vx<0); valid(&g);
+    // A reachable final marble resets the timer even when nobody chomps.
+    game_start(&g); g.phase=PLAYING; g.players=4; g.remaining=1; g.unreachable_time=7;
+    for(int i=1;i<MARBLE_COUNT;i++) { g.balls[i].alive=0; g.balls[i].owner=0; g.hippos[0].score++; }
+    g.balls[0]=(Marble){0,110,0,150,1,-1};
+    game_step(&g,1.0f/120,none); assert(g.unreachable_time==0 && g.remaining==1); valid(&g);
     // End on time even if a human never presses a key.
     game_start(&g); g.phase=PLAYING; g.players=4; g.time=0.001f; game_step(&g,1.0f/120,none); assert(g.phase==FINISHED);
     // Ties name every leader. Restart resets all scores and marbles.
     memset(g.hippos,0,sizeof(g.hippos)); assert(game_winners(&g)==15); g.hippos[2].score=5; assert(game_winners(&g)==4);
     game_start(&g); valid(&g); assert(g.time==ROUND_SECONDS && g.remaining==MARBLE_COUNT);
+    // The last marble used to stay on an unreachable diagonal until timeout.
+    int space[4]={1,0,0,0}; game_init(&g,9); game_start(&g);
+    for(int t=0;t<8000 && g.phase!=FINISHED;t++) { game_step(&g,1.0f/120,space); valid(&g); }
+    assert(g.phase==FINISHED && g.remaining==0 && g.time>0);
     int total=0,fully_cleared=0;
     for(int difficulty=0;difficulty<3;difficulty++) for(int players=1;players<=4;players++) for(int seed=1;seed<=20;seed++) {
         game_init(&g,(uint32_t)seed); g.players=players; g.difficulty=difficulty; game_start(&g);

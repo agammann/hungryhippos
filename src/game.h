@@ -12,7 +12,7 @@ typedef struct {
     Phase phase, before_pause;
     Marble balls[MARBLE_COUNT];
     Hippo hippos[HIPPO_COUNT];
-    float time, countdown, clock;
+    float time, countdown, clock, unreachable_time;
     int players, difficulty, remaining, sound_events;
     uint32_t rng;
 } Game;
