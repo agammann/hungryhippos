@@ -17,6 +17,8 @@ A native Windows marble-scooping game for one to four local players, with comput
 3. Leave **1 human player** selected and press **Enter**. After the three-second countdown, tap or hold **Space** to chomp as marbles approach Mint's mouth. The other three hippos are computers.
 4. Scoop as many of the 28 marbles as possible. Each is one point. A round ends when all are eaten or after 60 seconds; the highest score wins and equal highest scores tie. Press **Enter** to play again.
 
+In v1.0.2, the last marble can bounce out of reach until time runs out. On `main`, if it stays out of reach for eight seconds, the next bounce off the wall sends it along a new path.
+
 Choose one to four humans and Gentle, Lively or Quick computer pace in the lobby. Human seats fill in this order:
 
 | Hippo | Position | Chomp key |
@@ -42,7 +44,7 @@ The window pauses when it loses focus. Click it and resume with **Enter** or **P
 
 ### Check keyboard rollover before a multiplayer match
 
-In a build from this source, press **2** in the lobby and hold **Space + A**. Both keys should show **HELD** at the same time. Release them before pressing **Enter**. For the v1.0.2 download, use the practice round below.
+In a build from `main`, press **2** in the lobby and hold **Space + A**. Both keys should show **HELD** at the same time. Release them before pressing **Enter**. The v1.0.2 download has no **HELD** indicators. Use the practice round below to check your keys.
 
 1. In the lobby, choose the number of human players. Press **Enter** for a practice round and wait for the countdown to finish.
 2. Try each human key alone, then hold them together for a few seconds (**Space + A** for two players, add **I** for three and **L** for four). Watch for every human player’s mouth to chomp repeatedly.
