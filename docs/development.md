@@ -25,7 +25,7 @@ $run.WaitForExit()
 Get-Content .\reports\round\acceptance-result.txt
 ```
 
-This fixture shows the native window, uses seed 42, one human seat and three Lively CPUs, sends the documented controls, runs at normal speed and closes itself. It saves seven BMPs and the round result, and resumes incidental pauses caused by other desktop activity. The fixture proves the native handlers and generated frames; testing a physical keyboard and listening to speakers is a separate check. `--snapshot board.bmp [playing]` saves a frame without opening a game window. `--seed 42` starts a reproducible ordinary game; malformed options fail with a nonzero exit code.
+This fixture shows the native window, uses seed 42, one human seat and three Lively CPUs, sends the documented controls, runs at normal speed and closes itself. It saves seven BMPs and the round result, and resumes incidental pauses caused by other desktop activity. The fixture proves the native handlers and generated frames; testing a physical keyboard and listening to speakers is a separate check. `--snapshot board.bmp [playing]` saves a frame without opening a game window. `--seed 42` fixes the initial random seed. The simulation runs in the lobby, so the opening velocities depend on when you press Enter. Malformed options fail with a nonzero exit code.
 
 ## Release
 
