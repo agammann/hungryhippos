@@ -2,6 +2,8 @@
 
 A native Windows marble-scooping game for one to four local players, with computer opponents filling empty seats. It is written in C11, draws its own board and synthesizes its sound effects. This is an independent fan game.
 
+[Can Mint catch Sunny?](gameplay.png) In this Lively round, Mint trails **2 to 5** with 19 marbles left. In a one-player game, hold **Space** to keep Mint chomping against three computer opponents.
+
 **[Download v1.0.2 for Windows x64](https://github.com/agammann/hungryhippos/releases/download/v1.0.2/hungryhippos_1.0.2_windows-x64.zip)** · **[Download matching C source](https://github.com/agammann/hungryhippos/releases/download/v1.0.2/hungryhippos_1.0.2_source.zip)** · **[Verification](VERIFIED.md)**
 
 ![The game board and player controls](preview.png)
