@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Hungry Hippos · Round score sheet</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+h1,h2,p { margin: 0 }
+button,input,select { font: inherit; color: inherit }
+button,select { cursor: pointer }
+button { background: none; border: 0; font-weight: 650 }
+a { color: inherit; text-underline-offset: 4px }
+header { display: flex; align-items: center; justify-content: space-between }
+header a { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: none; min-height: 44px }
+header a:hover { text-decoration: underline }
+body { background: #10151e; color: #f6f7fc; color-scheme: dark; --lime: #cef785; --dim: #bac3d4; --rule: #353e50 }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px }
+header,main,footer { width: min(930px, 91%); margin: auto }
+header { height: 76px; border-bottom: 1px solid var(--rule) }
+.brand { display: flex; gap: 10px; align-items: center; font-size: 21px; font-weight: 780; letter-spacing: -.03em }
+.title,.top,.seat,.tools,footer { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.title { margin: 28px 0 22px }
+h1 { font: 750 clamp(32px,4.3vw,52px)/1.12 system-ui,sans-serif; letter-spacing: -.055em }
+button { font-size: 15px; min-height: 44px; border: 1px solid #556075; padding: 8px 16px; border-radius: 8px }
+button:enabled:hover { background: #343e52 }
+button:disabled { color: #838da1; border-color: #374154; cursor: default }
+#reset { color: var(--lime) }
+.summary { background: var(--lime); color: #182318; border-radius: 14px; padding: 22px 28px 24px }
+.top { align-items: flex-start }
+.kicker,.head { font-size: 14px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase }
+#headline,#remaining { font-size: clamp(27px,4vw,44px); font-weight: 760; letter-spacing: -.045em; line-height: 1.2; margin: 3px 0 }
+#detail { font-size: 16px }
+.count { text-align: right; flex-shrink: 0 }
+#remaining { font-family: ui-monospace,monospace; font-weight: 700; letter-spacing: -.05em }
+.count small { font: 600 18px system-ui,sans-serif; letter-spacing: 0 }
+#meter { display: flex; gap: 4px; margin-top: 21px }
+#meter span { height: 12px; background: #1b3523; border-radius: 2px; flex: 1 }
+#meter .used { background: #9ac45c }
+.row { display: grid; grid-template-columns: 195px 1fr 158px; gap: 30px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--rule) }
+.head { margin-top: 12px; color: var(--dim); padding-bottom: 10px }
+.head span:last-child { text-align: center }
+.seat { justify-content: flex-start; gap: 12px }
+.seat::before { content: ''; width: 5px; height: 37px; background: var(--color); border-radius: 4px }
+h2 { font-size: 20px; letter-spacing: -.02em; line-height: 1.2 }
+.sub { color: var(--dim); font-size: 14px }
+.track { background: #242c3a; height: 12px; border-radius: 4px }
+.bar { background: var(--color); height: 100%; border-radius: inherit }
+.step { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; justify-items: center }
+.step button { background: #212a39; width: 44px; padding: 0; font: 500 24px system-ui,sans-serif }
+.score { font-size: 26px; font-weight: 700 }
+.tools { margin: 22px 0 18px; flex-wrap: wrap }
+.tools div { display: flex; gap: 12px }
+label { display: flex; align-items: center; font-weight: 600; gap: 10px; min-height: 44px; cursor: pointer }
+input { width: 22px; height: 22px; margin: 0; accent-color: var(--lime); cursor: pointer }
+#help { color: var(--dim) }
+footer { border-top: 1px solid var(--rule); flex-wrap: wrap; margin: 24px auto; padding-top: 16px; color: var(--dim); font-size: 14px }
+footer span { display: flex; gap: 18px }
+@media (max-width: 700px) {
+  header { height: 58px }
+  .brand { font-size: 18px }
+  .title { margin: 17px 0 }
+  h1 { font-size: clamp(24px,6.7vw,32px) }
+  button { padding-inline: 12px }
+  .summary { padding: 16px }
+  .kicker,.head { letter-spacing: .035em }
+  .top { gap: 6px }
+  #detail { font-size: 15px }
+  .count small { font-size: 15px }
+  #meter { gap: 3px; margin-top: 16px }
+  .row { grid-template-columns: 1fr 140px; gap: 8px 18px; padding: 11px 0 }
+  .head { margin-top: 5px; padding-bottom: 6px }
+  .head span:nth-child(2),.seat::before { display: none }
+  h2 { font-size: 18px }
+  .seat { grid-area: 1/1 }
+  .track { grid-area: 2/1; height: 6px }
+  .step { grid-area: 1/2/3/3 }
+  .tools { margin: 15px 0 8px; gap: 5px }
+  .tools div { width: 100% }
+  .tools button { flex: 1; padding-inline: 5px }
+  footer { margin-top: 17px }
+}
+@media (max-width: 360px) {
+  .brand svg { display: none }
+  .row { gap: 6px 10px; grid-template-columns: 1fr 131px }
+  .title { gap: 5px }
+  .summary { padding: 12px }
+  .score { font-size: 22px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="29" height="26" viewBox="0 0 29 26" fill="#cef785" aria-hidden="true"><path d="M0 9h6v17H0zM10 0h6v26h-6zM20 15h6v11h-6z"/></svg>Hungry Hippos</div>
+  <a href="https://github.com/agammann/hungryhippos"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+</header>
+<main>
+  <div class="title"><h1>Round score sheet</h1><button id="reset">Reset</button></div>
+  <section class="summary" aria-live="polite" aria-atomic="true" aria-label="Standings">
+    <div class="top">
+      <div>
+        <div id="phase" class="kicker"></div>
+        <p id="headline"></p>
+        <p id="detail"></p>
+      </div>
+      <div class="count">
+        <div class="kicker">Marbles left</div>
+        <div id="remaining"><span id="left"></span><small> / 28</small></div>
+      </div>
+    </div>
+    <div id="meter" aria-hidden="true"></div>
+  </section>
+  <section aria-label="Edit scores">
+    <div class="row head" aria-hidden="true"><span>Seat</span><span>Relative to leader</span><span>Points</span></div>
+    <div id="scores"></div>
+    <div class="tools">
+      <div><button id="fixture">Verified finish</button><button id="clear">Clear scores</button></div>
+      <label><input type="checkbox" id="time">60 seconds elapsed</label>
+    </div>
+    <p id="help">One marble earns one point. Edit the scores or mark time up to see who wins. Equal top scores tie.</p>
+  </section>
+</main>
+<footer>
+  <div>Local calculation · One human, three Lively CPUs · Space is Mint’s Windows control.</div>
+  <span><a href="https://github.com/agammann/hungryhippos/blob/0bf6bf6000c74b7ae9f4c8fe04d12ff81584649c/src/game.c#L37-L44">Winner logic</a><a href="https://github.com/agammann/hungryhippos/blob/0bf6bf6000c74b7ae9f4c8fe04d12ff81584649c/VERIFIED.md#L13">Finish data</a></span>
+</footer>
+<template id="seat">
+  <div class="row">
+    <div class="seat"><div><h2></h2><span class="sub"></span></div></div>
+    <div class="track" aria-hidden="true"><div class="bar"></div></div>
+    <div class="step"><button>−</button><span class="score"></span><button>+</button></div>
+  </div>
+</template>
+<script>
+const byId = id => document.getElementById(id);
+const names = ['Mint','Peach','Sunny','Bubbles'];
+const colors = ['#64dfbd','#ff9e81','#ffda71','#83b8ff'];
+const capacity = 28;
+let scores;
+
+// Port of game_winners in src/game.c. Keep a bit for every joint leader.
+function gameWinners(points) {
+  let best = -1, mask = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (points[i] > best) {
+      best = points[i];
+      mask = 1 << i;
+    } else if (points[i] === best) {
+      mask |= 1 << i;
+    }
+  }
+  return mask;
+}
+
+const marks = Array.from({length: capacity}, () => byId('meter').appendChild(document.createElement('span')));
+const rows = names.map((name,i) => {
+  const row = byId('seat').content.firstElementChild.cloneNode(true);
+  row.style.setProperty('--color', colors[i]);
+  row.querySelector('h2').textContent = name;
+  row.querySelector('.sub').textContent = i === 0 ? 'Human' : 'Computer';
+  const [less, more] = row.querySelectorAll('button');
+  less.setAttribute('aria-label', 'Subtract one point from ' + name);
+  more.setAttribute('aria-label', 'Add one point to ' + name);
+  less.onclick = () => { scores[i]--; render(); if (less.disabled) more.focus(); };
+  more.onclick = () => { scores[i]++; render(); if (more.disabled) less.focus(); };
+  byId('scores').append(row);
+  return row;
+});
+
+function render() {
+  const left = capacity - scores.reduce((sum,score) => sum + score, 0);
+  const best = Math.max(...scores);
+  const mask = gameWinners(scores);
+  const leaders = names.filter((_,i) => mask & (1 << i));
+  const finished = !left || byId('time').checked;
+  const tied = leaders.length > 1;
+  const margin = best - [...scores].sort((a,b) => b-a)[1];
+  byId('phase').textContent = !left ? 'Final · All scored' : finished ? 'Final · Time up' : 'In progress';
+  byId('headline').textContent = tied ? leaders.length + '-way tie' :
+    leaders[0] + (finished ? ' wins' : ' leads');
+  byId('detail').textContent = tied ? leaders.join(', ') + ' at ' + best + ' each'
+    : best + (best === 1 ? ' point' : ' points') + ' · ' + margin + ' ahead';
+  byId('left').textContent = left;
+  marks.forEach((mark,i) => mark.classList.toggle('used', i >= left));
+  rows.forEach((row,i) => {
+    const [less, more] = row.querySelectorAll('button');
+    less.disabled = scores[i] === 0;
+    more.disabled = left === 0;
+    row.querySelector('.bar').style.width = (best ? scores[i] * 100 / best : 0) + '%';
+    row.querySelector('.score').textContent = scores[i];
+    row.querySelector('.step').setAttribute('aria-label', names[i] + ' has ' + scores[i] + ' points');
+    row.querySelector('.step').setAttribute('role', 'group');
+  });
+}
+
+function load(values) {
+  scores = values;
+  byId('time').checked = false;
+  render();
+}
+byId('time').onchange = render;
+byId('fixture').onclick = () => load([10,7,6,5]);
+byId('clear').onclick = () => load([0,0,0,0]);
+byId('reset').onclick = () => load([2,1,5,1]);
+load([2,1,5,1]);
+</script>
+</body>
+</html>
