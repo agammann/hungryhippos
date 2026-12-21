@@ -1,5 +1,5 @@
 #ifndef HIPPO_VERSION_H
 #define HIPPO_VERSION_H
-#define HIPPO_VERSION "1.0.2"
-#define HIPPO_VERSION_NUMBERS 1,0,2,0
+#define HIPPO_VERSION "1.0.3"
+#define HIPPO_VERSION_NUMBERS 1,0,3,0
 #endif

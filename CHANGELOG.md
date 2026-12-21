@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Redirect the last marble on its next wall bounce after eight seconds out of reach.
+- Show **HELD** in the multiplayer lobby when a player holds a chomp key.
+
 ## 1.0.2
 
 - Show “Player 1: Hold SPACE to chomp” during the three-second countdown.

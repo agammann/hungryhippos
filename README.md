@@ -6,7 +6,7 @@ A native Windows marble-scooping game for one to four local players, with comput
 
 [Can Mint catch Sunny?](gameplay.png) In this Lively round, Mint trails **2 to 5** with 19 marbles left. In a one-player game, hold **Space** to keep Mint chomping against three computer opponents.
 
-**[Download v1.0.2 for Windows x64](https://github.com/agammann/hungryhippos/releases/download/v1.0.2/hungryhippos_1.0.2_windows-x64.zip)** · **[Download matching C source](https://github.com/agammann/hungryhippos/releases/download/v1.0.2/hungryhippos_1.0.2_source.zip)** · **[Verification](VERIFIED.md)**
+**[Download v1.0.3 for Windows x64](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/hungryhippos_1.0.3_windows-x64.zip)** · **[Download matching C source](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/hungryhippos_1.0.3_source.zip)** · **[SHA256SUMS](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/SHA256SUMS)** · **[Verification](VERIFIED.md)**
 
 ![The game board and player controls](preview.png)
 
@@ -17,7 +17,7 @@ A native Windows marble-scooping game for one to four local players, with comput
 3. Leave **1 human player** selected and press **Enter**. After the three-second countdown, tap or hold **Space** to chomp as marbles approach Mint's mouth. The other three hippos are computers.
 4. Scoop as many of the 28 marbles as possible. Each is one point. A round ends when all are eaten or after 60 seconds; the highest score wins and equal highest scores tie. Press **Enter** to play again.
 
-In v1.0.2, the last marble can bounce out of reach until time runs out. On `main`, if it stays out of reach for eight seconds, the next bounce off the wall sends it along a new path.
+In v1.0.3, if the last marble stays out of reach of all four hippos for eight seconds, its next wall bounce sends it in a new direction at the same speed. Passing within reach resets the eight-second count even if nobody chomps.
 
 Choose one to four humans and Gentle, Lively or Quick computer pace in the lobby. Human seats fill in this order:
 
@@ -44,7 +44,7 @@ The window pauses when it loses focus. Click it and resume with **Enter** or **P
 
 ### Check keyboard rollover before a multiplayer match
 
-In a build from `main`, press **2** in the lobby and hold **Space + A**. Both keys should show **HELD** at the same time. Release them before pressing **Enter**. The v1.0.2 download has no **HELD** indicators. Use the practice round below to check your keys.
+In the v1.0.3 lobby, choose two to four human players and hold their chomp keys together. The lobby shows **HELD** beside each chomp key it detects. For two players, hold **Space + A** and look for both labels at once. Release the keys before pressing **Enter**.
 
 1. In the lobby, choose the number of human players. Press **Enter** for a practice round and wait for the countdown to finish.
 2. Try each human key alone, then hold them together for a few seconds (**Space + A** for two players, add **I** for three and **L** for four). Watch for every human player’s mouth to chomp repeatedly.
@@ -65,9 +65,11 @@ The source package contains C code rather than a prebuilt game. [Developer instr
 
 ## Upgrade and troubleshooting
 
-Extract a new release into a separate folder and run its executable; there are no saved games, settings files or account data to migrate. Round scores, player count and sound selection reset on a fresh launch. Keep the old folder if you want to return to that version. `RELEASE.json` identifies the package's source commit, and the executable's Windows **Properties → Details** shows version 1.0.2. Release assets include `SHA256SUMS`; compare a downloaded ZIP with `Get-FileHash .\hungryhippos_1.0.2_windows-x64.zip -Algorithm SHA256`.
+Extract a new release into a separate folder and run its executable. There are no saved games, settings files or account data to migrate. Round scores, player count and sound selection reset on a fresh launch. Keep the old folder if you want to return to that version.
 
-- **No executable:** use the Windows ZIP to play, or build the source ZIP first. `Play.cmd` reports the missing file and points to these options.
+`RELEASE.json` identifies the source commit. In Windows, check the executable’s **Properties → Details** for version 1.0.3. To verify the Windows ZIP, run `Get-FileHash .\hungryhippos_1.0.3_windows-x64.zip -Algorithm SHA256` and compare the hash with the matching entry in `SHA256SUMS`.
+
+- **Missing executable** — If `Play.cmd` reports a missing file, download the Windows ZIP linked above or build the source ZIP first.
 - **Keys seem unresponsive:** click the game window, resume a paused round, and confirm the human player count. Seats marked COMPUTER do not use human keys.
 - **No sound:** check the **SFX ON** indicator (**M** toggles it), Windows volume and output device. Programmatic sound submission is checked; physical speaker and keyboard checks depend on the computer used.
 - **Build fails:** confirm the compiler path and its `windres.exe`, and read the first error. Keep the last successful game in `build/`. The release ZIP requires no compiler.
