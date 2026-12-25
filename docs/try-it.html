@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Hungry Hippos · Round score sheet</title>
+<title>Hungry Hippos · Marble arena</title>
 <style>
 * { box-sizing: border-box }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
@@ -90,6 +90,12 @@ footer span { display: flex; gap: 18px }
   .summary { padding: 12px }
   .score { font-size: 22px }
 }
+.play-card { background:#212a39; padding:20px; border-radius:14px; margin-bottom:24px }
+.play-card p { margin:10px 0 }
+#play-stats { display:flex; gap:10px 18px; flex-wrap:wrap; margin:14px 0 }
+#play-field { width:min(100%,510px); height:auto; display:block; margin:auto; border-radius:12px }
+#play-chomp { background:var(--lime); color:#182318; touch-action:none }
+#play-chomp:disabled { opacity:.6 }
 </style>
 </head>
 <body>
@@ -98,7 +104,17 @@ footer span { display: flex; gap: 18px }
   <a href="https://github.com/agammann/hungryhippos"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
 </header>
 <main>
-  <div class="title"><h1>Round score sheet</h1><button id="reset">Reset</button></div>
+  <div class="title"><h1>Play Hungry Hippos</h1></div>
+<section class="play-card" aria-labelledby="play-heading">
+ <div class="top"><h2 id="play-heading">Chomp the marbles</h2><button id="play-start">Start round</button></div>
+ <p>You're Mint at the bottom of the board. Hold Space or the Chomp button as marbles come within reach; three computer players compete with you.</p>
+ <div id="play-stats" aria-live="off"><span>Mint <b id="play-score0">0</b></span><span>Peach <b id="play-score1">0</b></span><span>Sunny <b id="play-score2">0</b></span><span>Bubbles <b id="play-score3">0</b></span><span>Time <b id="play-time">60</b>s</span><span>Left <b id="play-left">28</b></span></div>
+ <canvas id="play-field" width="510" height="510" tabindex="0" aria-label="Marble arena. Hold Space to chomp as Mint."></canvas>
+ <p id="play-status" role="status">Ready to play.</p>
+ <div class="tools"><button id="play-chomp" disabled>Chomp</button><button id="play-pause" disabled>Pause</button></div>
+</section>
+
+<div class="title"><h2>Round score reference</h2><button id="reset">Reset</button></div>
   <section class="summary" aria-live="polite" aria-atomic="true" aria-label="Standings">
     <div class="top">
       <div>
@@ -124,7 +140,7 @@ footer span { display: flex; gap: 18px }
   </section>
 </main>
 <footer>
-  <div>Local calculation · One human, three Lively CPUs · Space is Mint’s Windows control.</div>
+  <div>Playable browser adaptation of the Windows round · One human, three Lively CPUs. Scoring reference remains available.</div>
   <span><a href="https://github.com/agammann/hungryhippos/blob/0bf6bf6000c74b7ae9f4c8fe04d12ff81584649c/src/game.c#L37-L44">Winner logic</a><a href="https://github.com/agammann/hungryhippos/blob/0bf6bf6000c74b7ae9f4c8fe04d12ff81584649c/VERIFIED.md#L13">Finish data</a></span>
 </footer>
 <template id="seat">
@@ -191,7 +207,7 @@ function render() {
     more.disabled = left === 0;
     row.querySelector('.bar').style.width = (best ? scores[i] * 100 / best : 0) + '%';
     row.querySelector('.score').textContent = scores[i];
-    row.querySelector('.step').setAttribute('aria-label', names[i] + ' has ' + scores[i] + ' points');
+    row.querySelector('.step').setAttribute('aria-label', names[i] + ' has ' + scores[i] + (scores[i] === 1 ? ' point' : ' points'));
     row.querySelector('.step').setAttribute('role', 'group');
   });
 }
@@ -207,5 +223,66 @@ byId('clear').onclick = () => load([0,0,0,0]);
 byId('reset').onclick = () => load([2,1,5,1]);
 load([2,1,5,1]);
 </script>
+<script>
+(() => {
+ const field=document.getElementById('play-field'), c=field.getContext('2d'), $=id=>document.getElementById('play-'+id);
+ const seats=['Mint','Peach','Sunny','Bubbles'], colors=['#64dfbd','#ff9e81','#ffda71','#83b8ff'], X=[0,-1,0,1], Y=[1,0,-1,0], count=28;
+ let phase='ready', t=0, remaining=count, unreachable=0, last=0, frameId=0, held=false, hippos=[], balls=[];
+ function fresh(){
+   t=0;remaining=count;unreachable=0;held=false;
+   hippos=Array.from({length:4},()=>({bite:0,cool:0,score:0,think:Math.random()*.5}));
+   balls=Array.from({length:count},(_,i)=>{const a=i*2.39996323,r=24*Math.sqrt(i+1),v=105+95*Math.random(),d=Math.PI*2*Math.random();return {x:Math.cos(a)*r,y:Math.sin(a)*r,vx:Math.cos(d)*v,vy:Math.sin(d)*v,alive:true};});
+ }
+ function reach(h){return h.bite>0?Math.sin((1-h.bite/.30)*Math.PI)*104:0;}
+ function bite(h){if(h.cool<=0&&phase==='playing'){h.bite=.30;h.cool=.42;}}
+ function step(dt){
+   t+=dt;
+   hippos.forEach((h,i)=>{
+     h.bite=Math.max(0,h.bite-dt);h.cool=Math.max(0,h.cool-dt);
+     if(i===0){if(held)bite(h);return;}
+     h.think-=dt;if(h.think>0)return;
+     h.think=.2+.18*Math.random();
+     if(balls.some(b=>b.alive&&b.x*X[i]+b.y*Y[i]>80&&Math.abs(b.x*Y[i]-b.y*X[i])<65&&Math.random()>.12))bite(h);
+   });
+   balls.forEach((b,j)=>{
+     if(!b.alive)return;
+     b.vx+=Math.cos(t*.9+j)*8*dt;b.vy+=Math.sin(t*.7+j)*8*dt;const speed=Math.hypot(b.vx,b.vy);
+     if(speed<95){b.vx+=Math.cos(j*2.4)*60*dt;b.vy+=Math.sin(j*2.4)*60*dt;}
+     if(speed>260){b.vx*=260/speed;b.vy*=260/speed;}
+     b.x+=b.vx*dt;b.y+=b.vy*dt;const r=Math.hypot(b.x,b.y);
+     if(r>211){const nx=b.x/r,ny=b.y/r,dot=b.vx*nx+b.vy*ny;b.x=nx*211;b.y=ny*211;
+       if(remaining===1&&unreachable>=8){const v=Math.hypot(b.vx,b.vy);b.vx=v*(-.96*nx-.28*ny);b.vy=v*(-.96*ny+.28*nx);unreachable=0;}else if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}}
+     if(remaining===1)unreachable+=dt;
+     for(let i=0;i<4;i++){
+       const h=hippos[i],r=reach(h),ahead=b.x*X[i]+b.y*Y[i],side=b.x*Y[i]-b.y*X[i];
+       if(remaining===1&&ahead>86&&Math.abs(side)<35)unreachable=0;
+       if(h.bite>.018&&h.bite<.235&&ahead>207-r-17&&ahead<237-r&&Math.abs(side)<35){b.alive=false;h.score++;remaining--;break;}
+     }
+   });
+   for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
+     const a=balls[i],b=balls[j];if(!a.alive||!b.alive)continue;
+     const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+     if(d>=18||d<=.01)continue;
+     const nx=dx/d,ny=dy/d,o=(18-d)*.5;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+     const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny;}
+   }
+   if(remaining===0||t>=60){phase='finished';held=false;const points=hippos.map(h=>h.score),best=Math.max(...points),winners=seats.filter((_,i)=>points[i]===best);$('status').textContent=winners.length>1?'Round complete: '+winners.join(', ')+' tie with '+best+'.':'Round complete: '+winners[0]+' wins with '+best+'.';sync();}
+ }
+ function circle(x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill();}
+ function draw(){c.fillStyle='#17212e';c.fillRect(0,0,510,510);c.save();c.translate(255,255);circle(0,0,220,'#314054');circle(0,0,214,'#243447');for(const b of balls)if(b.alive){circle(b.x,b.y,9,'#f6f7fc');circle(b.x-2,b.y-2,3,'#bac3d4');}
+   hippos.forEach((h,i)=>{c.save();c.rotate(Math.atan2(Y[i],X[i])-Math.PI/2);const y=221-reach(h);c.fillStyle=colors[i];c.beginPath();c.ellipse(0,y+8,35,26,0,0,Math.PI*2);c.fill();circle(-19,y-5,11,colors[i]);circle(19,y-5,11,colors[i]);circle(-19,y-8,3,'#17212e');circle(19,y-8,3,'#17212e');c.fillStyle='#17212e';c.fillRect(-23,y+5,46,10);c.restore();});c.restore();
+ }
+ function sync(){hippos.forEach((h,i)=>$('score'+i).textContent=h.score);$('left').textContent=remaining;$('time').textContent=Math.max(0,Math.ceil(60-t));$('chomp').disabled=phase!=='playing';$('pause').disabled=!['playing','paused'].includes(phase);$('pause').textContent=phase==='paused'?'Resume':'Pause';$('start').textContent=phase==='ready'?'Start round':'Restart round';}
+ function tick(now){if(phase!=='playing')return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(dt)step(dt);draw();sync();if(phase==='playing')frameId=requestAnimationFrame(tick);}
+ function play(){cancelAnimationFrame(frameId);fresh();phase='playing';$('status').textContent='Chomp as the marbles race around the board.';sync();draw();field.focus();last=performance.now();frameId=requestAnimationFrame(tick);}
+ function pause(){if(phase==='playing'){phase='paused';held=false;cancelAnimationFrame(frameId);$('status').textContent='Paused.';}else if(phase==='paused'){phase='playing';$('status').textContent='Round resumed.';last=performance.now();frameId=requestAnimationFrame(tick);}sync();}
+ field.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();held=true;bite(hippos[0]);}});field.addEventListener('keyup',e=>{if(e.key===' ')held=false;});field.addEventListener('blur',()=>held=false);
+ $('chomp').addEventListener('pointerdown',e=>{if(phase==='playing'){e.preventDefault();$('chomp').setPointerCapture(e.pointerId);held=true;bite(hippos[0]);}});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])$('chomp').addEventListener(event,()=>held=false);
+ $('chomp').onclick=()=>bite(hippos[0]);document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='playing')pause();});
+ $('start').onclick=play;$('pause').onclick=pause;fresh();draw();sync();
+})();
+</script>
+
 </body>
 </html>

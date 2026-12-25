@@ -2,7 +2,7 @@
 
 A native Windows marble-scooping game for one to four local players, with computer opponents filling empty seats. It is written in C11, draws its own board and synthesizes its sound effects. This is an independent fan game.
 
-**[Score a sample round](https://project-demos.alx21.chatgpt.site/hungryhippos/)** · [Demo source](https://github.com/agammann/hungryhippos/blob/main/docs/try-it.html)
+**[Play the browser game](https://project-demos.alx21.chatgpt.site/hungryhippos/)** · [Demo source](https://github.com/agammann/hungryhippos/blob/main/docs/try-it.html)
 
 [Can Mint catch Sunny?](gameplay.png) In this Lively round, Mint trails **2 to 5** with 19 marbles left. In a one-player game, hold **Space** to keep Mint chomping against three computer opponents.
 
