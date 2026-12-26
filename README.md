@@ -4,6 +4,8 @@ A native Windows marble-scooping game for one to four local players, with comput
 
 **[Play the browser game](https://project-demos.alx21.chatgpt.site/hungryhippos/)** · [Demo source](https://github.com/agammann/hungryhippos/blob/main/docs/try-it.html)
 
+Choose **Start round** to play as Mint against three computer opponents. Hold **Space** or **Chomp** when marbles come within reach. For local multiplayer, follow the Windows instructions below.
+
 [Can Mint catch Sunny?](gameplay.png) In this Lively round, Mint trails **2 to 5** with 19 marbles left. In a one-player game, hold **Space** to keep Mint chomping against three computer opponents.
 
 **[Download v1.0.3 for Windows x64](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/hungryhippos_1.0.3_windows-x64.zip)** · **[Download matching C source](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/hungryhippos_1.0.3_source.zip)** · **[SHA256SUMS](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/SHA256SUMS)** · **[Verification](VERIFIED.md)**
@@ -56,7 +58,7 @@ Extract the source ZIP, then get the [LLVM MinGW 20260922 UCRT x64 toolchain](ht
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Compiler C:\tools\llvm-mingw\bin\clang.exe
-.\Play.cmd
+if ($LASTEXITCODE -eq 0) { .\Play.cmd }
 ```
 
 Replace the example compiler path with the extracted toolchain's `bin\clang.exe`. The build uses Clang 23.1.2 and its sibling `windres.exe`, runs the simulation and native window checks, then writes `build/HungryHippos.exe`. A failed build keeps the previous successful game. You may omit `-Compiler` if a compatible compiler is on PATH or set in `CC`.

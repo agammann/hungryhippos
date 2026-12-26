@@ -6,7 +6,7 @@ Start with the [v1.0.3 source ZIP](https://github.com/agammann/hungryhippos/rele
 git clone --branch v1.0.3 https://github.com/agammann/hungryhippos.git
 cd hungryhippos
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Compiler C:\tools\llvm-mingw\bin\clang.exe
-.\Play.cmd
+if ($LASTEXITCODE -eq 0) { .\Play.cmd }
 ```
 
 Windows 10/11 x64, Windows PowerShell 5.1 or PowerShell 7, and the [LLVM MinGW 20260922 UCRT x64 toolchain](https://github.com/mstorsjo/llvm-mingw/releases/tag/20260922) are the supported build path. Clang and `windres.exe` must be in the same `bin` directory. No package manager, game framework, SDK account or network connection is needed after obtaining the source and compiler. MinGW GCC with compatible headers, libraries and `windres` can also be selected; CI uses the pinned LLVM toolchain.
@@ -15,7 +15,15 @@ Windows 10/11 x64, Windows PowerShell 5.1 or PowerShell 7, and the [LLVM MinGW 2
 
 The build enables C11, optimization and warnings as errors. It runs `tests/test_game.c` (240 full rounds and focused accounting/state/physics checks) and the game's hidden native check (input, mouse hit testing, four display sizes and GDI resource counts). Only then does it replace `build/HungryHippos.exe`. Failed compiler or test runs leave the last successful game in place; `build/check-*` folders retain diagnostics and may be removed when no build is running.
 
-To repeat the rendered, real-time round, use a fresh working folder:
+On Linux with GCC, run the portable simulation tests from the project root. The window and input tests still require Windows.
+
+```sh
+mkdir -p build
+gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror tests/test_game.c src/game.c -o build/test_game -lm
+./build/test_game
+```
+
+To repeat the rendered, real-time round on Windows, use a fresh working folder:
 
 ```powershell
 New-Item -ItemType Directory .\reports\round
