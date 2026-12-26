@@ -1,13 +1,13 @@
 param([string]$Compiler = $env:CC)
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location -LiteralPath $PSScriptRoot
 if (-not $Compiler) {
     foreach ($candidate in @('clang', 'gcc')) {
         $found = Get-Command $candidate -ErrorAction SilentlyContinue
         if ($found) { $Compiler = $found.Source; break }
     }
 }
-if (-not $Compiler) { throw 'Install Windows x64 LLVM MinGW or MinGW GCC, or pass build.ps1 -Compiler C:\path\to\clang.exe.' }
+if (-not $Compiler) { throw 'Install Windows x64 LLVM MinGW or MinGW GCC, or pass .\build.ps1 -Compiler C:\path\to\clang.exe.' }
 $command = Get-Command $Compiler -ErrorAction Stop
 $Compiler = $command.Source
 $resourceCompiler = Join-Path (Split-Path $Compiler) 'windres.exe'

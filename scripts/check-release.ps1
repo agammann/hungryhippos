@@ -2,7 +2,7 @@ param([string]$Artifacts, [Parameter(Mandatory=$true)][string]$Out, [string]$Com
 $ErrorActionPreference = 'Stop'
 if (-not $Artifacts) { $Artifacts = Join-Path (Split-Path $PSScriptRoot) 'release-artifacts' }
 $Artifacts = (Resolve-Path -LiteralPath $Artifacts).Path
-$Out = [IO.Path]::GetFullPath($Out)
+$Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 if (Test-Path -LiteralPath $Out) { throw 'Use a new consumer folder; existing files are never replaced.' }
 $lines = @((Get-Content -LiteralPath (Join-Path $Artifacts 'SHA256SUMS')) | Where-Object { $_ })
 if ($lines.Count -ne 2) { throw 'Expected paired source and Windows checksums.' }

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Set-Location (Split-Path $PSScriptRoot)
+Set-Location -LiteralPath (Split-Path $PSScriptRoot)
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Packaging requires Git; playing and source builds do not.' }
 if ((git status --porcelain --untracked-files=normal)) { throw 'Package a clean committed source tree.' }
 $commit = (git rev-parse HEAD).Trim()
@@ -22,7 +22,7 @@ $directory = Join-Path $PWD 'release-artifacts'
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
 $sourceName = "hungryhippos_${version}_source.zip"
 $windowsName = "hungryhippos_${version}_windows-x64.zip"
-foreach ($name in @($sourceName, $windowsName, $sourceName + '.sha256', $windowsName + '.sha256', 'SHA256SUMS')) {
+foreach ($name in @($sourceName, $windowsName, ($sourceName + '.sha256'), ($windowsName + '.sha256'), 'SHA256SUMS')) {
     if (Test-Path -LiteralPath (Join-Path $directory $name)) { throw "Release artifact exists: $name. Package in a fresh checkout." }
 }
 $stage = Join-Path $PWD ('release-staging/' + [Guid]::NewGuid().ToString('N'))
