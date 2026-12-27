@@ -1,9 +1,9 @@
 # Developing Hungry Hippos
 
-Start with the [v1.0.3 source ZIP](https://github.com/agammann/hungryhippos/releases/download/v1.0.3/hungryhippos_1.0.3_source.zip) or clone the matching tag.
+Start with the [v1.0.4 source ZIP](https://github.com/agammann/hungryhippos/releases/download/v1.0.4/hungryhippos_1.0.4_source.zip) or clone the matching tag.
 
 ```powershell
-git clone --branch v1.0.3 https://github.com/agammann/hungryhippos.git
+git clone --branch v1.0.4 https://github.com/agammann/hungryhippos.git
 cd hungryhippos
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Compiler C:\tools\llvm-mingw\bin\clang.exe
 if ($LASTEXITCODE -eq 0) { .\Play.cmd }

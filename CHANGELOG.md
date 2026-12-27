@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Play the marble arena in a browser. Windows builds preserve existing checksums.
+
 ## 1.0.3
 
 - Redirect the last marble on its next wall bounce after eight seconds out of reach.
